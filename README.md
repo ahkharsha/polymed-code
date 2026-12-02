@@ -6,39 +6,23 @@
 
 Official codebase for the paper **"Decentralized digital health ecosystems: a unified architecture for AI-enhanced medical record management"** (*Frontiers in Digital Health*, 2025).
 
-The repository is organized into two modular components:
-- `ai-model/` - PhysioNet 2012 time-series feature engineering + Optuna-tuned LightGBM clinical emergency risk classifier
+The repository is organized into two components:
+- `main.ipynb` - End-to-end Jupyter notebook implementing PhysioNet 2012 time-series feature engineering (`744` features across `37` parameters), Optuna hyperparameter optimization, and 10-fold cross-validation (`LightGBM` vs. `Logistic Regression`)
 - `smart-contracts/` - Hub-and-spoke Solidity access-control, EHR pointer, governance, and staking contracts
 
 ---
 
-## Abstract
+## Component 1: AI Emergency Risk Classifier (`main.ipynb`)
 
-Traditional Electronic Health Record (EHR) systems suffer from bottlenecks in security, interoperability, and patient data control. PolyMed pairs a decentralized identity and record-access architecture (Soulbound Tokens for clinician/patient verification and DAO governance) with an emergency risk classifier trained on PhysioNet 2012 clinical time series.
+Evaluated over `4,000` patient time-series records from the **PhysioNet 2012 Challenge** dataset (`744` multi-window statistical & slope features) using 10-fold cross-validation (`main.ipynb`, Cell 7):
 
----
+| Model (10-Fold CV) | Mean Accuracy ($\pm$ SD) | Mean ROC-AUC ($\pm$ SD) | Emergency Recall | Emergency F1 |
+| :--- | :---: | :---: | :---: | :---: |
+| **LightGBM (Proposed)** | **80.33% $\pm$ 1.56%** | **0.8543 $\pm$ 0.0099** | 70.04% $\pm$ 1.65% | **0.4972 $\pm$ 0.0202** |
+| Logistic Regression (Baseline) | 65.45% $\pm$ 5.26% | 0.7389 $\pm$ 0.0230 | 70.93% $\pm$ 2.60% | 0.3660 $\pm$ 0.0369 |
 
-## Component 1: AI Emergency Risk Classifier (`ai-model/`)
-
-The `ai-model/` directory transforms raw ICU physiological time-series records from the **PhysioNet 2012 Challenge** dataset into rich summary/trend tabular features and tunes a **LightGBM** classifier with **Optuna** (`n_trials=50`).
-
-| Metric | Reported Value (`ai-model/train_model.py`) |
-| :--- | :--- |
-| **Test ROC-AUC** | 0.8686 |
-| **Test Accuracy** | 87.25% |
-| **Emergency F1-Score** | 0.53 |
-
-### Running the AI Pipeline
-
-```bash
-cd ai-model
-python -m venv venv
-source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-pip install -r requirements.txt
-python train_model.py
-```
-
-*Note: `train_model.py` downloads the PhysioNet 2012 archive automatically and runs feature engineering plus 50-trial Optuna hyperparameter optimization.*
+- **Statistical Significance (`LightGBM` vs. `Logistic Regression` on 10-fold AUC):** Paired $t$-test $t = 16.2001$ ($p < 0.0001$), Wilcoxon signed-rank $W = 0.0000$ ($p = 0.0020$).
+- Open `main.ipynb` in JupyterLab or Google Colab to inspect saved outputs and evaluation plots or re-run end-to-end.
 
 ---
 
@@ -71,4 +55,4 @@ Modular hub-and-spoke Solidity contracts managing registry, identity, encrypted 
 
 ## License
 
-This project is released under the [MIT License](./LICENSE).
+Released under the [MIT License](./LICENSE).
