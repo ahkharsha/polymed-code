@@ -1,69 +1,74 @@
 # PolyMed: A Decentralized Digital Health Ecosystem
 
-This repository contains the source code for the PolyMed platform, a decentralized health ecosystem detailed in the paper "Decentralized Digital Health Ecosystems: A Unified Architecture for AI-Enhanced Medical Record Management."
+[![DOI](https://img.shields.io/badge/DOI-10.3389%2Ffdgth.2025.1685628-blue)](https://doi.org/10.3389/fdgth.2025.1685628)
+[![Published](https://img.shields.io/badge/Published-Frontiers%20in%20Digital%20Health%202025-success)](https://doi.org/10.3389/fdgth.2025.1685628)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-The project is composed of two primary components, located in their respective folders: `ai-model` and `smart-contracts`.
+Official codebase for the paper **"Decentralized digital health ecosystems: a unified architecture for AI-enhanced medical record management"** (*Frontiers in Digital Health*, 2025).
 
-## Abstract
-
-Traditional Electronic Health Record (EHR) systems suffer from critical vulnerabilities in security, interoperability, and patient data control. This paper introduces PolyMed, a novel decentralized platform designed to address these challenges. It uses the Polygon blockchain for immutable record-keeping and a Decentralized Autonomous Organization (DAO) for transparent governance. The integrated AI model, leveraging a LightGBM classifier on a rich set of engineered features, achieves an Area Under the Curve (AUC) of 0.8686 and an accuracy of 87.25% in emergency detection, demonstrating high reliability on a clinically relevant and imbalanced dataset.
+The repository is organized into two modular components:
+- `ai-model/` - PhysioNet 2012 time-series feature engineering + Optuna-tuned LightGBM clinical emergency risk classifier
+- `smart-contracts/` - Hub-and-spoke Solidity access-control, EHR pointer, governance, and staking contracts
 
 ---
 
-## Component 1: AI for Emergency Detection
+## Abstract
 
-### Overview
-The `ai-model` directory contains the Python implementation of the AI-driven emergency detection module. The methodology involves exhaustive feature engineering to transform raw time-series data from the PhysioNet 2012 Challenge dataset into a tabular format, followed by training a highly-tuned LightGBM classifier using the Optuna framework for automated hyperparameter optimization.
+Traditional Electronic Health Record (EHR) systems suffer from bottlenecks in security, interoperability, and patient data control. PolyMed pairs a decentralized identity and record-access architecture (Soulbound Tokens for clinician/patient verification and DAO governance) with an emergency risk classifier trained on PhysioNet 2012 clinical time series.
 
-### Final Performance
-The model achieves a competitive result on this challenging dataset.
+---
 
-| Metric                | Score  |
-| :-------------------- | :----- |
-| **Final Test AUC** | 0.8686 |
-| **Final Test Accuracy** | 87.25% |
-| **Emergency F1-Score** | 0.53   |
+## Component 1: AI Emergency Risk Classifier (`ai-model/`)
 
-### AI Module: Setup & Usage
+The `ai-model/` directory transforms raw ICU physiological time-series records from the **PhysioNet 2012 Challenge** dataset into rich summary/trend tabular features and tunes a **LightGBM** classifier with **Optuna** (`n_trials=50`).
 
-**1. Navigate to the directory:**
+| Metric | Reported Value (`ai-model/train_model.py`) |
+| :--- | :--- |
+| **Test ROC-AUC** | 0.8686 |
+| **Test Accuracy** | 87.25% |
+| **Emergency F1-Score** | 0.53 |
+
+### Running the AI Pipeline
+
 ```bash
 cd ai-model
-````
-
-**2. Install dependencies:**
-It is recommended to use a virtual environment.
-
-```bash
 python -m venv venv
-source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
+source venv/bin/activate  # On Windows: .\venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-**3. Run the Training Pipeline:**
-The script is self-contained and will automatically download the dataset, perform all processing and training steps, and print a final report.
-
-**Note**: This is a computationally intensive process. The feature engineering may take 15-30 minutes, and the hyperparameter tuning (`n_trials=50`) may take over an hour.
-
-```bash
 python train_model.py
 ```
 
------
+*Note: `train_model.py` downloads the PhysioNet 2012 archive automatically and runs feature engineering plus 50-trial Optuna hyperparameter optimization.*
 
-## Component 2: Core Smart Contract Architecture
+---
 
-### Overview
+## Component 2: Smart Contract Architecture (`smart-contracts/`)
 
-The `smart-contracts` directory contains the Solidity code for the key architectural components of the PolyMed on-chain system. These contracts represent the primary building blocks for managing identity, data, governance, and finance as detailed in the paper. They showcase the modular, hub-and-spoke design pattern and the key logic for each domain, serving as the foundation of the decentralized application.
+Modular hub-and-spoke Solidity contracts managing registry, identity, encrypted EHR pointers, DAO governance, and financial primitives:
 
-### Key Contracts
+- `PolyMed.sol` - Main protocol registry contract
+- `core/AuthSC.sol` - Identity and role verification via Soulbound Tokens (SBTs)
+- `core/EHRDataSC.sol` - Encrypted EHR pointer registration and consent gating
+- `core/AppointmentSC.sol`, `core/PrescriptionSC.sol`, `core/IoTDataSC.sol` - Care workflow modules
+- `governance/PolyMedGovernor.sol`, `governance/PolyMedGovToken.sol` - Decentralized governance contracts
+- `finance/DeFiLoanSC.sol` - Healthcare microloan and staking logic
 
-  - **`PolyMed.sol`**: The main registry contract.
-  - **`AuthSC.sol`**: Manages patient/doctor identity via Soulbound Tokens (SBTs).
-  - **`EHRDataSC.sol`**: Handles logic for storing and retrieving pointers to encrypted EHRs.
-  - **`PolyMedGovernor.sol`**: The core DAO contract for decentralized governance.
-  - **`DeFiLoanSC.sol`**: Contains the logic for the DeFi microloan and staking platform.
-  - *(Other contracts for appointments, prescriptions, and IoT data are also included.)*
+---
 
-<!-- end list -->
+## Citation
+
+```bibtex
+@article{kumar2025digitalhealth,
+  title={Decentralized digital health ecosystems: a unified architecture for AI-enhanced medical record management},
+  author={Harsha Kumar A. and Preetham Venkatram C. and Saran N. and Disha Daniel and Praveen Joe I. R.},
+  journal={Frontiers in Digital Health},
+  year={2025},
+  doi={10.3389/fdgth.2025.1685628}
+}
+```
+
+---
+
+## License
+
+This project is released under the [MIT License](./LICENSE).
